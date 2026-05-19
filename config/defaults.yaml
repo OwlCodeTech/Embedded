@@ -1,0 +1,5 @@
+﻿default_board: native
+default_backend: native
+default_build_type: Debug
+default_generator: Ninja
+default_build_dir: build/native/Debug

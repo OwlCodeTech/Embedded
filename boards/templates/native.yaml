@@ -1,0 +1,6 @@
+﻿id: my_native_board
+name: My Native Board
+backend: native
+architecture: host
+toolchain: native
+description: Copy this file to boards/examples or a project board directory and adjust the fields.

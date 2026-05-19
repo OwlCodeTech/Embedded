@@ -1,0 +1,5 @@
+﻿function(hw_add_native_executable target_name)
+    add_executable(${target_name} ${ARGN})
+    target_include_directories(${target_name} PRIVATE ${PROJECT_SOURCE_DIR}/include)
+    target_compile_features(${target_name} PRIVATE c_std_11)
+endfunction()

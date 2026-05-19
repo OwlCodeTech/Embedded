@@ -1,0 +1,83 @@
+﻿id: stm32f103_bluepill
+name: STM32F103C8T6 BluePill
+backend: cortex_m
+vendor: st
+family: stm32f1
+mcu: stm32f103c8t6
+cpu: cortex-m3
+fpu: none
+float_abi: soft
+toolchain: arm-none-eabi
+cmake_toolchain_file: toolchains/arm-none-eabi.cmake
+startup_file: startup/stm32/startup_stm32f103xb.s
+linker_script: linker/stm32f103c8t6.ld
+output_formats:
+  - elf
+  - bin
+  - hex
+  - map
+size_tool: arm-none-eabi-size
+images:
+  board_photo: assets/boards/stm32f103_bluepill/board.jpg
+  pinout: assets/boards/stm32f103_bluepill/pinout.png
+hardware:
+  flash: 64KB / 128KB
+  sram: 20KB
+  voltage: 3.3V
+  max_clock: 72MHz
+  debug_interface: SWD
+  default_probe: ST-Link V2
+key_pins:
+  led:
+    pin: PC13
+    note: active-low onboard LED
+  swdio:
+    pin: PA13
+  swclk:
+    pin: PA14
+  usart1_tx:
+    pin: PA9
+  usart1_rx:
+    pin: PA10
+  reset:
+    pin: NRST
+  boot0:
+    pin: BOOT0
+wiring:
+  - probe: ST-Link SWDIO
+    board: PA13 / SWDIO
+  - probe: ST-Link SWCLK
+    board: PA14 / SWCLK
+  - probe: ST-Link GND
+    board: GND
+    note: common ground required
+  - probe: ST-Link 3.3V
+    board: 3.3V
+    note: optional power, do not connect 5V to 3.3V
+  - probe: BOOT0
+    board: 0
+    note: boot from Flash
+  - probe: ST-Link RST
+    board: NRST
+    note: optional reset line
+demo:
+  name: PC13 LED Blink
+  status: verified
+  led_pin: PC13
+  led_polarity: active-low
+  note: PC13 is usually active-low on BluePill boards.
+flash:
+  method: openocd
+  artifact: elf
+  interface: interface/stlink.cfg
+  target: target/stm32f1x.cfg
+  command_template:
+    - openocd
+    - -f
+    - interface/stlink.cfg
+    - -f
+    - target/stm32f1x.cfg
+    - -c
+    - program ${artifact} verify reset exit
+debug:
+  default: null

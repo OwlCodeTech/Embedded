@@ -1,0 +1,25 @@
+﻿cmake_minimum_required(VERSION 3.20)
+
+project(EmbeddedTemplate C ASM)
+
+set(HW_BOARD "native" CACHE STRING "Selected hardware board profile")
+set(HW_BACKEND "native" CACHE STRING "Selected hardware backend")
+set(CORTEX_M_CPU "" CACHE STRING "Cortex-M CPU, for example cortex-m3")
+set(CORTEX_M_FPU "none" CACHE STRING "Cortex-M FPU setting")
+set(CORTEX_M_FLOAT_ABI "soft" CACHE STRING "Cortex-M float ABI")
+set(HW_STARTUP_FILE "" CACHE STRING "Startup file relative to project root")
+set(HW_LINKER_SCRIPT "" CACHE STRING "Linker script relative to project root")
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+include(EmbeddedCommon)
+hw_print_summary()
+
+if(HW_BACKEND STREQUAL "native")
+    include(Native)
+    hw_add_native_executable(embedded_native src/main.c)
+elseif(HW_BACKEND STREQUAL "cortex_m")
+    include(CortexM)
+    hw_add_cortex_m_firmware(${HW_BOARD})
+else()
+    message(FATAL_ERROR "Unsupported HW_BACKEND: ${HW_BACKEND}")
+endif()

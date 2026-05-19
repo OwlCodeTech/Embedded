@@ -1,0 +1,63 @@
+﻿{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "native-debug",
+      "displayName": "Native Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/native/Ninja/Debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HW_BOARD": "native",
+        "HW_BACKEND": "native"
+      }
+    },
+    {
+      "name": "native-release",
+      "displayName": "Native Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/native/Ninja/Release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HW_BOARD": "native",
+        "HW_BACKEND": "native"
+      }
+    },
+    {
+      "name": "stm32f103-bluepill-debug",
+      "displayName": "STM32F103 BluePill Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/stm32f103_bluepill/Ninja/Debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/toolchains/arm-none-eabi.cmake",
+        "HW_BOARD": "stm32f103_bluepill",
+        "HW_BACKEND": "cortex_m",
+        "CORTEX_M_CPU": "cortex-m3",
+        "CORTEX_M_FPU": "none",
+        "CORTEX_M_FLOAT_ABI": "soft",
+        "HW_STARTUP_FILE": "startup/stm32/startup_stm32f103xb.s",
+        "HW_LINKER_SCRIPT": "linker/stm32f103c8t6.ld"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "native-debug",
+      "configurePreset": "native-debug"
+    },
+    {
+      "name": "native-release",
+      "configurePreset": "native-release"
+    },
+    {
+      "name": "stm32f103-bluepill-debug",
+      "configurePreset": "stm32f103-bluepill-debug"
+    }
+  ]
+}

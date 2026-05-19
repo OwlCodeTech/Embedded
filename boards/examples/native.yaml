@@ -1,0 +1,6 @@
+﻿id: native
+name: Native Desktop
+backend: native
+architecture: host
+toolchain: native
+description: Minimal host build used to validate the template without hardware.

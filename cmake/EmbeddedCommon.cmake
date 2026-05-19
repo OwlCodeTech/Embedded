@@ -1,0 +1,5 @@
+﻿function(hw_print_summary)
+    message(STATUS "HW_BOARD: ${HW_BOARD}")
+    message(STATUS "HW_BACKEND: ${HW_BACKEND}")
+    message(STATUS "CMAKE_BUILD_TYPE: ${CMAKE_BUILD_TYPE}")
+endfunction()

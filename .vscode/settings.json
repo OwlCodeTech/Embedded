@@ -1,0 +1,8 @@
+﻿{
+  "cmake.useCMakePresets": "always",
+  "cmake.configureOnOpen": false,
+  "cmake.buildDirectory": "${workspaceFolder}/build/${presetName}",
+  "files.associations": {
+    "*.cmake": "cmake"
+  }
+}

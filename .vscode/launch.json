@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "HW: Debug STM32F103 BluePill",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "openocd",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/stm32f103_bluepill/Ninja/Debug/stm32f103_bluepill.elf",
+      "device": "STM32F103C8",
+      "configFiles": [
+        "interface/stlink.cfg",
+        "target/stm32f1x.cfg"
+      ],
+      "gdbPath": "E:/Toolchains/arm-gnu-toolchain/bin/arm-none-eabi-gdb.exe",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "HW: Build",
+      "showDevDebugOutput": "raw"
+    }
+  ]
+}

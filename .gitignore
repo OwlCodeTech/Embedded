@@ -1,0 +1,26 @@
+﻿# Build outputs
+/build/
+*.elf
+*.bin
+*.hex
+*.uf2
+*.map
+*.log
+
+# Local machine configuration
+/.build-config/
+/CMakeUserPresets.json
+/config/toolchains.local.yaml
+
+# Python
+/.venv/
+__pycache__/
+*.py[cod]
+
+# VS Code/CMake generated state
+/.vscode/.cmake/
+
+# Local reports
+/reports/dashboard/
+
+

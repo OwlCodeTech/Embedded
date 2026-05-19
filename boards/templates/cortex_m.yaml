@@ -1,0 +1,23 @@
+﻿id: my_cortex_m_board
+name: My Cortex-M Board
+backend: cortex_m
+vendor: vendor_name
+family: family_name
+mcu: mcu_name
+cpu: cortex-m3
+fpu: none
+float_abi: soft
+toolchain: arm-none-eabi
+cmake_toolchain_file: toolchains/arm-none-eabi.cmake
+startup_file: startup/vendor/startup_file.s
+linker_script: linker/my_board.ld
+output_formats:
+  - elf
+  - bin
+  - hex
+  - map
+size_tool: arm-none-eabi-size
+flash:
+  default: null
+debug:
+  default: null

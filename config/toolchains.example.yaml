@@ -1,0 +1,22 @@
+﻿# Copy this file to config/toolchains.local.yaml for machine-specific paths.
+# Do not commit toolchains.local.yaml.
+native:
+  cmake_toolchain_file: toolchains/native.cmake
+  compiler_path: null
+
+# Future Cortex-M stage preparation only. Do not put private absolute paths here.
+# Put real local paths in config/toolchains.local.yaml or CMakeUserPresets.json.
+arm-none-eabi:
+  provider: official-arm-gnu-toolchain
+  recommended_install_roots:
+    - E:/Toolchains/arm-gnu-toolchain
+    - E:/Tools/arm-gnu-toolchain
+    - E:/EmbeddedTools/arm-gnu-toolchain
+    - E:/vscode_code/Tools/arm-gnu-toolchain
+  bin_path: null
+  commands:
+    cc: arm-none-eabi-gcc
+    cxx: arm-none-eabi-g++
+    objcopy: arm-none-eabi-objcopy
+    size: arm-none-eabi-size
+    gdb: arm-none-eabi-gdb
