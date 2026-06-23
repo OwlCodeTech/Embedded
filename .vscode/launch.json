@@ -13,9 +13,9 @@
         "interface/stlink.cfg",
         "target/stm32f1x.cfg"
       ],
-      "gdbPath": "E:/Toolchains/arm-gnu-toolchain/bin/arm-none-eabi-gdb.exe",
+      "gdbPath": "arm-none-eabi-gdb",
       "runToEntryPoint": "main",
-      "preLaunchTask": "HW: Build",
+      "preLaunchTask": "HW: Build STM32F103 Debug",
       "showDevDebugOutput": "raw"
     }
   ]

@@ -1,6 +1,33 @@
 # 整个项目的预期效果与完整工作流
 
-本文档总结 `E:\vscode_code\Embedded` 这个项目的整体定位、最终效果、日常使用方式，以及后续扩展新板子的完整逻辑。
+本文档总结 `F:\Embedded` 这个项目的整体定位、最终效果、日常使用方式，以及后续扩展新板子的完整逻辑。
+
+## 当前阶段基线
+
+截至 2026 年 6 月 23 日，以下能力已经通过真实环境验证：
+
+- Native Windows 构建与运行。
+- STM32F103 BluePill 交叉编译及四类固件产物。
+- 中文和空格工程路径兼容。
+- ST-LINK/OpenOCD 真实烧录与校验。
+- OpenOCD + GDB 命令行断点调试。
+- Status、Dashboard 和 VS Code Cortex-Debug 配置。
+
+当前工程仍属于“单板闭环已经可靠，多板卡管理能力待完成”的阶段。
+
+近期目标：
+
+```text
+validate-board
+↓
+new-board
+↓
+第二块 Cortex-M 板卡
+↓
+串口 monitor
+```
+
+注意：`.build-config/current.yaml` 表示当前工作树唯一选中的板卡，不应在同一个工作树中并行执行不同板卡的 configure/build 流程。
 
 ## 1. 项目定位
 
@@ -194,7 +221,7 @@ python scripts/hw.py dashboard-live
 以 STM32F103 BluePill 为例：
 
 ```powershell
-cd E:\vscode_code\Embedded
+cd F:\Embedded
 
 python scripts/hw.py configure --board stm32f103_bluepill --build-type Debug --generator Ninja --non-interactive
 python scripts/hw.py build
@@ -234,7 +261,7 @@ stm32f407_discovery
 完整流程应该是：
 
 ```powershell
-cd E:\vscode_code\Embedded
+cd F:\Embedded
 
 python scripts/hw.py new-board --backend cortex_m --id stm32f407_discovery
 ```

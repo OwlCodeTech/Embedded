@@ -3,11 +3,13 @@
   "tasks": [
     { "label": "HW: Doctor", "type": "shell", "command": "python", "args": ["scripts/hw.py", "doctor"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Configure", "type": "shell", "command": "python", "args": ["scripts/hw.py", "configure"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
+    { "label": "HW: Configure STM32F103 Debug", "type": "shell", "command": "python", "args": ["scripts/hw.py", "configure", "--board", "stm32f103_bluepill", "--build-type", "Debug", "--generator", "Ninja", "--non-interactive"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: List Boards", "type": "shell", "command": "python", "args": ["scripts/hw.py", "list-boards"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Status", "type": "shell", "command": "python", "args": ["scripts/hw.py", "status"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Dashboard", "type": "shell", "command": "python", "args": ["scripts/hw.py", "dashboard"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Dashboard Live", "type": "shell", "command": "python", "args": ["scripts/hw.py", "dashboard-live"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Build", "type": "shell", "command": "python", "args": ["scripts/hw.py", "build"], "options": { "cwd": "${workspaceFolder}" }, "group": "build", "problemMatcher": ["$gcc"] },
+    { "label": "HW: Build STM32F103 Debug", "dependsOrder": "sequence", "dependsOn": ["HW: Configure STM32F103 Debug", "HW: Build"], "problemMatcher": [] },
     { "label": "HW: Clean", "type": "shell", "command": "python", "args": ["scripts/hw.py", "clean"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },
     { "label": "HW: Rebuild", "type": "shell", "command": "python", "args": ["scripts/hw.py", "rebuild"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": ["$gcc"] },
     { "label": "HW: Size", "type": "shell", "command": "python", "args": ["scripts/hw.py", "size"], "options": { "cwd": "${workspaceFolder}" }, "problemMatcher": [] },

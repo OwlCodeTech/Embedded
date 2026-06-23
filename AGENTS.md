@@ -7,7 +7,7 @@ This repository is a reusable embedded and hardware cross-compilation template. 
 3. Do not install software, SDKs, toolchains, Python packages, or VS Code extensions without explicit user approval.
 4. Do not default installation guidance to the C drive. On Windows, recommend non-C-drive paths when possible, such as `E:\Tools`, `E:\SDK`, `E:\EmbeddedTools`, `E:\Toolchains`, or `E:\msys64`.
 5. Do not write private machine paths into Git-tracked files. Use ignored files such as `.build-config/current.yaml`, `CMakeUserPresets.json`, or `config/toolchains.local.yaml`.
-6. The current stage is native-only. Do not add full STM32, ESP32, RP2040/RP2350, RISC-V, or Linux ARM support unless the user explicitly starts that stage.
+6. The current verified stage includes native and STM32F103 BluePill. Do not add ESP32, RP2040/RP2350, RISC-V, Linux ARM, or another MCU family unless the user explicitly starts that stage.
 7. Keep the native backend working as the minimum regression target. Any new backend must not break native configure, build, clean, rebuild, or size.
 8. Hardware differences belong in `boards/` board profiles.
 9. Toolchain differences belong in `toolchains/` CMake toolchain files or ignored local config.
@@ -18,11 +18,11 @@ This repository is a reusable embedded and hardware cross-compilation template. 
 14. Update `README.md` when changing commands, configuration files, dependencies, generator behavior, or build behavior.
 15. When adding generator support, keep Ninja as the default recommendation but do not make it the only possible path.
 16. Future dangerous operations such as flash, erase, reset, or mass erase must require confirmation and should support dry-run output.
-17. For the future Cortex-M stage, recommend the official Arm GNU Toolchain for Arm Embedded as the default `arm-none-eabi` source.
+17. Cortex-M uses the official Arm GNU Toolchain for Arm Embedded as the default `arm-none-eabi` source.
 18. Do not make the MSYS2 `arm-none-eabi` package the default embedded ARM toolchain path.
 19. If reasonix is mentioned for tool installation, do not invoke it automatically; document that the user should select the official Arm GNU Toolchain release and a non-C-drive install path when possible.
 20. Arm toolchain paths must stay in ignored local config files, not tracked project files.
-21. Stage 2 is limited to Cortex-M cross-compilation artifacts. Do not add flash, monitor, debug-server, debug, reset, OpenOCD, ST-Link, ESP32, RP2040, RISC-V, or Linux ARM behavior in this stage.
+21. The current STM32F103 stage includes build, guarded flash, OpenOCD/GDB debug, status, and dashboard. Serial monitor, standalone erase/reset, and additional platform families remain separate stages.
 22. Keep `python scripts/hw.py configure --board native --build-type Debug --generator Ninja --non-interactive`, `build`, and `size` working before and after Cortex-M changes.
 23. Cortex-M hardware facts must come from board profiles and CMake cache variables, not hardcoded project-root paths.
 24. Flash, erase, and reset are dangerous operations. Keep them explicit and guarded.
@@ -31,7 +31,7 @@ This repository is a reusable embedded and hardware cross-compilation template. 
 27. Do not write OpenOCD absolute paths into Git-tracked files. Use PATH or ignored local config if a future stage needs local paths.
 28. OpenOCD interface/target configuration should come from the board profile.
 29. In this stage, flash is allowed only for `stm32f103_bluepill`.
-30. Do not implement monitor, debug-server, debug, or reset unless the user explicitly starts a later stage.
+30. Do not implement serial monitor or standalone reset/erase unless the user explicitly starts those stages.
 31. `debug-server` and `debug` are debugging features only. They must not automatically erase, flash, or load firmware.
 32. `debug` must not execute GDB `load` by default; it should use the already-flashed firmware and the current `.elf` symbols.
 33. Keep flash and debug as separate user actions.
@@ -62,3 +62,4 @@ This repository is a reusable embedded and hardware cross-compilation template. 
 58. Quick Commands and Environment Details belong in collapsed Advanced sections, not the main dashboard surface.
 59. `no recent record` must be shown as neutral state, not as a warning.
 60. Dashboard history should prioritize real board operations; `dashboard-live` belongs in system events or should be deduplicated.
+61. `.build-config/current.yaml` is shared mutable state. Do not run different board configure/build workflows concurrently in one working tree.

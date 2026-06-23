@@ -48,9 +48,10 @@
     )
 
     add_custom_command(TARGET ${target_name}.elf POST_BUILD
-        COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${target_name}.elf> ${CMAKE_CURRENT_BINARY_DIR}/${target_name}.bin
-        COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${target_name}.elf> ${CMAKE_CURRENT_BINARY_DIR}/${target_name}.hex
-        COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${target_name}.elf>
+        COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE_NAME:${target_name}.elf> ${target_name}.bin
+        COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE_NAME:${target_name}.elf> ${target_name}.hex
+        COMMAND ${CMAKE_SIZE} $<TARGET_FILE_NAME:${target_name}.elf>
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
         BYPRODUCTS
             ${CMAKE_CURRENT_BINARY_DIR}/${target_name}.bin
             ${CMAKE_CURRENT_BINARY_DIR}/${target_name}.hex

@@ -1,32 +1,38 @@
 ﻿# Embedded Hardware Template
 
-This repository is a general hardware and cross-compilation template for VS Code, CMake, Ninja, and script-driven workflows.
+This repository is a reusable hardware and cross-compilation workbench for VS Code, CMake, Ninja, and script-driven workflows.
 
-The current stage is the native minimum loop only. It validates the command structure, CMake configure/build flow, VS Code task entry points, local configuration files, and documentation before hardware-specific backends are added.
+As of June 23, 2026, it has a verified native regression loop and a verified STM32F103 BluePill hardware loop.
 
-No flashing, serial monitor, debug server, GDB launch, reset, or board-specific embedded support is implemented in this stage.
+Verified on real hardware:
+
+- Cortex-M compilation with the official Arm GNU Toolchain
+- ELF, BIN, HEX, and MAP generation
+- ST-LINK V2 and STM32F1 detection over SWD
+- guarded OpenOCD flashing with successful verification
+- command-line GDB connection and a hardware breakpoint at `main`
+- STM32F103 interrupt vectors through `USBWakeUp_IRQHandler`
+
+Native and STM32 builds were also regression-tested from a Windows path containing Chinese characters and a space.
 
 ## Current Scope
 
-Implemented now:
+Implemented commands:
 
-```powershell
-python scripts/hw.py doctor
-python scripts/hw.py list-boards
-python scripts/hw.py configure
-python scripts/hw.py build
-python scripts/hw.py clean
-python scripts/hw.py rebuild
-python scripts/hw.py size
-```
+- `doctor`, `list-boards`, `configure`
+- `build`, `clean`, `rebuild`, `size`
+- `flash --dry-run`, guarded real `flash`
+- `debug-server`, `debug`
+- `status`, `dashboard`, `dashboard-live`
 
-Planned later:
+Not implemented yet:
 
-1. Cortex-M plus `arm-none-eabi` build output.
-2. OpenOCD flashing with confirmation.
-3. Serial monitor.
-4. Debug server and GDB integration.
-5. ESP32, RP2040/RP2350, RISC-V MCU, and Linux ARM as separate backends.
+1. `new-board` and `validate-board`.
+2. Serial monitor.
+3. Standalone erase and reset commands.
+4. ESP32, RP2040/RP2350, RISC-V MCU, and Linux ARM backends.
+
+`.build-config/current.yaml` is shared mutable project state. Do not run configure/build workflows for different boards concurrently in the same working tree.
 
 ## First Use
 
@@ -502,7 +508,7 @@ Expected firmware outputs under `build/stm32f103_bluepill/Ninja/Debug`:
 The `size` command calls `arm-none-eabi-size` for Cortex-M boards. If the tool is not found, verify that the official Arm GNU Toolchain `bin` directory is in PATH.
 ## Install Official Arm GNU Toolchain
 
-The future Cortex-M stage will require the official Arm GNU Toolchain for Arm Embedded, usually exposed through these commands:
+The Cortex-M backend requires the official Arm GNU Toolchain for Arm Embedded, exposed through these commands:
 
 ```powershell
 arm-none-eabi-gcc --version

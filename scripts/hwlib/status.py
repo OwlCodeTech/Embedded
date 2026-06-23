@@ -1,6 +1,7 @@
 ﻿from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 from datetime import datetime
@@ -138,7 +139,8 @@ def artifact_rows(current: dict[str, str]) -> list[dict[str, Any]]:
     backend = current.get("backend", "")
     board = current.get("board", "")
     if backend == "native":
-        return [_file_info(build_dir / "embedded_native.exe"), _file_info(build_dir / "embedded_native")]
+        executable = "embedded_native.exe" if os.name == "nt" else "embedded_native"
+        return [_file_info(build_dir / executable)]
     if backend == "cortex_m":
         return [_file_info(build_dir / f"{board}.{ext}") for ext in ["elf", "bin", "hex", "map"]]
     return []
@@ -160,6 +162,16 @@ def flash_info(current: dict[str, str], board: dict[str, Any]) -> dict[str, str]
 
 
 def debug_info(current: dict[str, str], board: dict[str, Any]) -> dict[str, str]:
+    if current.get("backend") != "cortex_m":
+        return {
+            "debug_server_command": "",
+            "debug_command": "",
+            "gdb": "",
+            "openocd": "",
+            "cli_status": "n/a",
+            "vscode_status": "n/a",
+            "note": "Debug is not applicable to the native backend.",
+        }
     flash_cfg = board.get("flash") if isinstance(board, dict) else None
     interface = "interface/stlink.cfg"
     target = "target/stm32f1x.cfg"
@@ -172,7 +184,9 @@ def debug_info(current: dict[str, str], board: dict[str, Any]) -> dict[str, str]
         "debug_command": command_display(["arm-none-eabi-gdb", str(elf), "-ex", "target remote localhost:3333", "-ex", "monitor reset halt", "-ex", "break main", "-ex", "continue"]),
         "gdb": "arm-none-eabi-gdb",
         "openocd": "openocd",
-        "note": "Command-line GDB works; VS Code Cortex-Debug currently pending compatibility fix.",
+        "cli_status": "supported",
+        "vscode_status": "configured",
+        "note": "Flash and debug remain separate operations; debug does not load firmware.",
     }
 
 
@@ -242,27 +256,49 @@ def readiness(current: dict[str, str], tools: list[dict[str, str]], artifacts: l
     return {"state": state, "summary": summary, "missing_tools": missing_tools, "missing_artifacts": missing_artifacts}
 
 
-def operation_status(history: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+def operation_status(current: dict[str, str], tools: list[dict[str, str]], history: list[dict[str, Any]]) -> dict[str, dict[str, str]]:
+    board_id = current.get("board", "")
+
     def latest(*names: str) -> dict[str, str]:
         for row in history:
-            if row.get("action") in names:
+            if row.get("board") == board_id and row.get("action") in names:
                 return {"result": str(row.get("result", "warn")), "time": str(row.get("time", "-")), "summary": str(row.get("summary", "-"))}
         return {"result": "no record", "time": "-", "summary": "no recent record"}
-    last_error = next((row for row in history if row.get("result") == "fail"), None)
+    last_error = next((row for row in history if row.get("board") == board_id and row.get("result") == "fail"), None)
+    is_cortex_m = current.get("backend") == "cortex_m"
+    ok_tools = {tool["name"] for tool in tools if tool["status"] == "OK"}
+    cli_tools_ready = {"openocd", "arm-none-eabi-gdb"}.issubset(ok_tools)
+    cli_capability = (
+        {"result": "supported", "time": "-", "summary": "OpenOCD and arm-none-eabi-gdb are available"}
+        if is_cortex_m and cli_tools_ready
+        else {"result": "warn", "time": "-", "summary": "OpenOCD or arm-none-eabi-gdb is missing"}
+        if is_cortex_m
+        else {"result": "n/a", "time": "-", "summary": "not applicable to native backend"}
+    )
+    vscode_capability = (
+        {"result": "configured", "time": "-", "summary": "Cortex-Debug launch configuration is available"}
+        if is_cortex_m
+        else {"result": "n/a", "time": "-", "summary": "not applicable to native backend"}
+    )
     return {
         "last_build": latest("build"),
         "last_flash_dry_run": latest("flash-dry-run"),
         "last_real_flash": latest("flash"),
-        "command_line_debug_capability": {"result": "supported", "time": "-", "summary": "OpenOCD + arm-none-eabi-gdb command-line flow verified"},
+        "command_line_debug_capability": cli_capability,
         "command_line_debug_recent": latest("debug", "debug-server"),
-        "vscode_gui_debug": {"result": "pending", "time": "-", "summary": "pending Cortex-Debug compatibility fix"},
+        "vscode_gui_debug": vscode_capability,
         "last_status_refresh": {"result": "success", "time": _now(), "summary": "status collected"},
         "last_error": {"result": "fail", "time": str(last_error.get("time")), "summary": str(last_error.get("summary"))} if last_error else {"result": "success", "time": "-", "summary": "no recent errors"},
     }
 
 
-def board_history(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    return [row for row in history if row.get("action") in BOARD_OPERATION_ACTIONS or row.get("result") == "fail"]
+def board_history(history: list[dict[str, Any]], board_id: str) -> list[dict[str, Any]]:
+    return [
+        row
+        for row in history
+        if row.get("board") == board_id
+        and (row.get("action") in BOARD_OPERATION_ACTIONS or row.get("result") == "fail")
+    ]
 
 
 def system_events(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -278,7 +314,7 @@ def collect_status() -> dict[str, Any]:
     tools = tool_status()
     artifacts = artifact_rows(current)
     history = load_history()
-    ops = operation_status(history)
+    ops = operation_status(current, tools, history)
     artifact_count = sum(1 for item in artifacts if item["exists"])
     ready = readiness(current, tools, artifacts)
     summary_bar = {
@@ -310,7 +346,7 @@ def collect_status() -> dict[str, Any]:
         "readiness": ready,
         "summary_bar": summary_bar,
         "operation_status": ops,
-        "history": board_history(history),
+        "history": board_history(history, current.get("board", "")),
         "system_events": system_events(history),
         "common_commands": [
             "python scripts/hw.py configure --board native --build-type Debug --generator Ninja --non-interactive",

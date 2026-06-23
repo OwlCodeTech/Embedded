@@ -1,6 +1,21 @@
 # 当前已经完成的效果
 
-本文档总结 `E:\vscode_code\Embedded` 当前阶段已经实现并验证通过的功能效果。
+本文档总结 `F:\Embedded` 当前阶段已经实现并验证通过的功能效果。
+
+最后验证日期：2026 年 6 月 23 日。
+
+本轮实际完成并验证：
+
+- Native 配置、编译、运行、size 和 readiness 状态全部正常。
+- STM32F103 BluePill 成功生成 ELF、BIN、HEX、MAP。
+- 修复 Windows 中文和空格路径下 `objcopy` 无法生成 BIN/HEX 的问题。
+- 在包含中文和空格的临时路径中同时完成 Native 与 STM32 构建回归。
+- ST-LINK V2 成功识别，目标电压约 3.23V，STM32F1 Cortex-M3 SWD 探测成功。
+- 固件已真实烧录，OpenOCD 返回 `Verified OK`。
+- GDB 已连接真实目标、命中 `main` 硬件断点，并读取 PC、SP、xPSR 和向量表。
+- STM32F103 中断向量表已补齐到 `USBWakeUp_IRQHandler`。
+- VS Code 调试配置已移除本机绝对 GDB 路径，并增加专用 STM32 构建前置任务。
+- Status/Dashboard 不再把 Native 错误显示成 STM32 调试环境，也不会混用不同板卡的最近操作。
 
 ## 1. 工程基础能力
 
@@ -16,10 +31,10 @@
 - VS Code Tasks 集成
 - README / AGENTS 规则文档
 
-当前默认工程路径：
+当前工程路径：
 
 ```text
-E:\vscode_code\Embedded
+F:\Embedded
 ```
 
 ## 2. Native 本机构建闭环
@@ -212,7 +227,7 @@ flash
 
 因此调试和烧录仍然保持分离。
 
-## 8. VS Code Cortex-Debug 初步配置
+## 8. VS Code Cortex-Debug 配置
 
 已经创建 VS Code 图形化调试配置：
 
@@ -229,9 +244,10 @@ HW: Debug STM32F103 BluePill
 当前状态：
 
 - OpenOCD 可启动
-- GDB 路径已确认
+- GDB 使用 PATH 中的 `arm-none-eabi-gdb`，不再硬编码本机安装目录
+- 启动调试前会先配置并构建 `stm32f103_bluepill` Debug/Ninja 目标
 - 命令行 GDB 调试已成功
-- VS Code Cortex-Debug 图形化调试存在兼容性问题，暂时不继续处理
+- Cortex-Debug 图形界面配置已经就绪，仍需要在 VS Code UI 中做最终人工交互确认
 
 ## 9. Status 命令
 
@@ -392,3 +408,14 @@ Dashboard / dashboard-live 查看状态
 ```text
 嵌入式硬件开发工作台模板
 ```
+
+## 15. 接下来需要完成
+
+下一阶段目标按优先级排列：
+
+1. 实现 `validate-board`，在构建前检查 profile、startup、linker、图片和 OpenOCD 配置。
+2. 实现 `new-board`，从模板安全生成新板卡 profile，且不覆盖已有文件。
+3. 解决 `.build-config/current.yaml` 的并发共享限制，至少增加文件锁或明确的冲突检测。
+4. 在 VS Code 中完成人工 Cortex-Debug 图形化单步验证。
+5. 根据实际 USB-UART 硬件增加独立的串口 monitor 阶段。
+6. 完成上述基础设施后，再增加第二块 Cortex-M 板卡验证扩展能力。
